@@ -44,7 +44,7 @@ commit_if_msg_provided() {
 }
 
 prompt_continuation_if_squashing_default_branch() {
-  if [[ $src == $(git_extra_default_branch) ]]; then
+  if declare -F git_extra_default_branch >/dev/null 2>&1 && [[ $src == $(git_extra_default_branch) ]]; then
     read -p "Warning: squashing '$src'! Continue [y/N]? " -r
     if ! [[ $REPLY =~ ^[Yy]$ ]]; then
       echo "Exiting"
