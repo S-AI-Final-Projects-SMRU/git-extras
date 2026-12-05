@@ -27,12 +27,14 @@ def run_cmd(
     *,
     cwd: Path,
     env: dict[str, str],
+    stdin_input: str | None = None,
 ) -> subprocess.CompletedProcess[str]:
     """Run a command and capture stdout, stderr, and exit code."""
     return subprocess.run(
         args,
         cwd=str(cwd),
         env=env,
+        input=stdin_input,
         text=True,
         capture_output=True,
         check=False,
@@ -135,7 +137,6 @@ def main() -> int:
         cases.append(bats_result)
 
         # 2. CLI Case: ordinary success --squash-msg on branch topic from main
-        repo1 = setup_temp_repo(tmp_path / "case1", env) if False else None
         (tmp_path / "case1").mkdir()
         repo1 = setup_temp_repo(tmp_path / "case1", env)
         assert run_cmd(["git", "checkout", "main"], cwd=repo1, env=env).returncode == 0
@@ -251,6 +252,27 @@ def main() -> int:
             "expected": {"exit_code": 1, "stderr_contains": "Source branch or commit reference required.", "state_unchanged": True},
             "actual": {"exit_code": res5.returncode, "stdout": res5.stdout.strip(), "stderr": res5.stderr.strip()},
             "passed": ok5,
+        })
+
+        # 7. CLI Case: default-branch warning aborts when declined
+        before6 = repo_state(repo3, env)
+        args6 = ["git", "squash", "main"]
+        res6 = run_cmd(args6, cwd=repo3, env=env, stdin_input="n\n")
+        after6 = repo_state(repo3, env)
+        ok6 = (
+            res6.returncode == 1
+            and "Exiting" in res6.stdout
+            and after6 == before6
+        )
+        cases.append({
+            "name": "declining default branch squash aborts",
+            "kind": "failure",
+            "args": args6,
+            "before_state": before6,
+            "after_state": after6,
+            "expected": {"exit_code": 1, "stdout_contains": "Exiting", "state_unchanged": True},
+            "actual": {"exit_code": res6.returncode, "stdout": res6.stdout.strip(), "stderr": res6.stderr.strip()},
+            "passed": ok6,
         })
 
         success_count = sum(1 for c in cases if c["kind"] == "success" and c["passed"])

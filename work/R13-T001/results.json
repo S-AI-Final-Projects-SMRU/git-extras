@@ -8,10 +8,10 @@
     "bats": "Bats 1.14.0"
   },
   "summary": {
-    "total_cases": 6,
-    "passed_cases": 6,
+    "total_cases": 7,
+    "passed_cases": 7,
     "success_cases_passed": 2,
-    "failure_cases_passed": 3,
+    "failure_cases_passed": 4,
     "all_passed": true
   },
   "cases": [
@@ -58,14 +58,14 @@
       ],
       "before_state": {
         "branch": "main",
-        "head": "aac6e20",
+        "head": "807e4a4",
         "commit_count": 1,
         "head_subject": "Commit A",
         "status": ""
       },
       "after_state": {
         "branch": "main",
-        "head": "9b08648",
+        "head": "4a024e8",
         "commit_count": 2,
         "head_subject": "Commit B",
         "status": ""
@@ -80,7 +80,7 @@
       },
       "actual": {
         "exit_code": 0,
-        "stdout": "Updating aac6e20..3796436\nFast-forward\nSquash commit -- not updating HEAD\n file.txt | 2 ++\n 1 file changed, 2 insertions(+)\n[main 9b08648] Commit B\n 1 file changed, 2 insertions(+)",
+        "stdout": "Updating 807e4a4..186dbbe\nFast-forward\nSquash commit -- not updating HEAD\n file.txt | 2 ++\n 1 file changed, 2 insertions(+)\n[main 4a024e8] Commit B\n 1 file changed, 2 insertions(+)",
         "stderr": "",
         "body": "Commit B\n\nCommit C"
       },
@@ -97,14 +97,14 @@
       ],
       "before_state": {
         "branch": "topic",
-        "head": "3290d59",
+        "head": "186dbbe",
         "commit_count": 3,
         "head_subject": "Commit C",
         "status": ""
       },
       "after_state": {
         "branch": "topic",
-        "head": "c40dd2e",
+        "head": "9f38e80",
         "commit_count": 2,
         "head_subject": "Squashed B and C",
         "status": ""
@@ -116,7 +116,7 @@
       },
       "actual": {
         "exit_code": 0,
-        "stdout": "[topic c40dd2e] Squashed B and C\n 1 file changed, 2 insertions(+)",
+        "stdout": "[topic 9f38e80] Squashed B and C\n 1 file changed, 2 insertions(+)",
         "stderr": ""
       },
       "passed": true
@@ -130,14 +130,14 @@
       ],
       "before_state": {
         "branch": "topic",
-        "head": "3290d59",
+        "head": "4c2c80a",
         "commit_count": 3,
         "head_subject": "Commit C",
         "status": ""
       },
       "after_state": {
         "branch": "topic",
-        "head": "3290d59",
+        "head": "4c2c80a",
         "commit_count": 3,
         "head_subject": "Commit C",
         "status": ""
@@ -166,14 +166,14 @@
       ],
       "before_state": {
         "branch": "topic",
-        "head": "3290d59",
+        "head": "4c2c80a",
         "commit_count": 3,
         "head_subject": "Commit C",
         "status": ""
       },
       "after_state": {
         "branch": "topic",
-        "head": "3290d59",
+        "head": "4c2c80a",
         "commit_count": 3,
         "head_subject": "Commit C",
         "status": ""
@@ -200,14 +200,14 @@
       ],
       "before_state": {
         "branch": "topic",
-        "head": "3290d59",
+        "head": "4c2c80a",
         "commit_count": 3,
         "head_subject": "Commit C",
         "status": ""
       },
       "after_state": {
         "branch": "topic",
-        "head": "3290d59",
+        "head": "4c2c80a",
         "commit_count": 3,
         "head_subject": "Commit C",
         "status": ""
@@ -221,6 +221,40 @@
         "exit_code": 1,
         "stdout": "",
         "stderr": "Source branch or commit reference required."
+      },
+      "passed": true
+    },
+    {
+      "name": "declining default branch squash aborts",
+      "kind": "failure",
+      "args": [
+        "git",
+        "squash",
+        "main"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "4c2c80a",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "status": ""
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "4c2c80a",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "status": ""
+      },
+      "expected": {
+        "exit_code": 1,
+        "stdout_contains": "Exiting",
+        "state_unchanged": true
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "Exiting",
+        "stderr": ""
       },
       "passed": true
     }
