@@ -15,9 +15,13 @@ then
 fi
 
 # Use a temporary index.
-index=$(git_extra_mktemp)
+if declare -F git_extra_mktemp >/dev/null 2>&1; then
+        index=$(git_extra_mktemp)
+else
+        index=$(mktemp -t "$(basename "$0")".XXXXXXX)
+fi
 cleanup() {
-        rm "$index"
+        rm -f "$index"
         exit 2
 }
 trap cleanup INT
@@ -37,6 +41,7 @@ do
         if [ $patch_failed = 128 ]
         then
                 GIT_INDEX_FILE=$index git apply --index --check "$1"
+                rm -f "$index"
                 exit $patch_failed
         fi
 
