@@ -1,0 +1,262 @@
+{
+  "task": "R13-T001",
+  "item": "git-squash",
+  "tool_versions": {
+    "python3": "3.15.2",
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "bash": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)",
+    "bats": "Bats 1.14.0"
+  },
+  "summary": {
+    "total_cases": 7,
+    "passed_cases": 7,
+    "success_cases_passed": 2,
+    "failure_cases_passed": 4,
+    "all_passed": true
+  },
+  "cases": [
+    {
+      "name": "bats tests/git-squash.bats",
+      "kind": "native_bats",
+      "args": [
+        "bats",
+        "/Users/kurkura/git-extras/tests/git-squash.bats"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "min_cases": 1,
+        "failed_cases": 0
+      },
+      "actual": {
+        "exit_code": 0,
+        "passed_cases": 10,
+        "failed_cases": 0,
+        "ok_lines": [
+          "ok 1 squashing a branch does not commit unstaged changes",
+          "ok 2 squashing commits on the current branch does not commit unstaged changes",
+          "ok 3 squashing a branch without a commit message leaves changes staged",
+          "ok 4 squashing a branch with --squash-msg concatenates commit messages",
+          "ok 5 squashing commits on the current branch with --squash-msg concatenates commit messages",
+          "ok 6 fails when no source branch or commit reference is given",
+          "ok 7 fails when source branch or commit reference does not exist",
+          "ok 8 fails when --squash-msg and a commit message are both given",
+          "ok 9 fails when commit reference is not on the current branch",
+          "ok 10 aborts when squashing the default branch is declined"
+        ],
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "squash branch topic with --squash-msg",
+      "kind": "success",
+      "args": [
+        "git",
+        "squash",
+        "--squash-msg",
+        "topic"
+      ],
+      "before_state": {
+        "branch": "main",
+        "head": "807e4a4",
+        "commit_count": 1,
+        "head_subject": "Commit A",
+        "status": ""
+      },
+      "after_state": {
+        "branch": "main",
+        "head": "4a024e8",
+        "commit_count": 2,
+        "head_subject": "Commit B",
+        "status": ""
+      },
+      "expected": {
+        "exit_code": 0,
+        "commit_count": 2,
+        "body_contains": [
+          "Commit B",
+          "Commit C"
+        ]
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "Updating 807e4a4..186dbbe\nFast-forward\nSquash commit -- not updating HEAD\n file.txt | 2 ++\n 1 file changed, 2 insertions(+)\n[main 4a024e8] Commit B\n 1 file changed, 2 insertions(+)",
+        "stderr": "",
+        "body": "Commit B\n\nCommit C"
+      },
+      "passed": true
+    },
+    {
+      "name": "squash current branch HEAD~2 with explicit message",
+      "kind": "success",
+      "args": [
+        "git",
+        "squash",
+        "HEAD~2",
+        "Squashed B and C"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "186dbbe",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "status": ""
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "9f38e80",
+        "commit_count": 2,
+        "head_subject": "Squashed B and C",
+        "status": ""
+      },
+      "expected": {
+        "exit_code": 0,
+        "commit_count": 2,
+        "head_subject": "Squashed B and C"
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "[topic 9f38e80] Squashed B and C\n 1 file changed, 2 insertions(+)",
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "missing source branch or commit reference",
+      "kind": "failure",
+      "args": [
+        "git",
+        "squash"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "4c2c80a",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "status": ""
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "4c2c80a",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "status": ""
+      },
+      "expected": {
+        "exit_code": 1,
+        "stderr_contains": "Source branch or commit reference required.",
+        "state_unchanged": true
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Source branch or commit reference required."
+      },
+      "passed": true
+    },
+    {
+      "name": "conflicting --squash-msg and commit message",
+      "kind": "failure",
+      "args": [
+        "git",
+        "squash",
+        "--squash-msg",
+        "topic",
+        "explicit"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "4c2c80a",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "status": ""
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "4c2c80a",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "status": ""
+      },
+      "expected": {
+        "exit_code": 1,
+        "stderr_contains": "When commit message is given, --squash-msg is not allowed.",
+        "state_unchanged": true
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "When commit message is given, --squash-msg is not allowed."
+      },
+      "passed": true
+    },
+    {
+      "name": "non-existent branch",
+      "kind": "failure",
+      "args": [
+        "git",
+        "squash",
+        "missing-branch"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "4c2c80a",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "status": ""
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "4c2c80a",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "status": ""
+      },
+      "expected": {
+        "exit_code": 1,
+        "stderr_contains": "Source branch or commit reference required.",
+        "state_unchanged": true
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Source branch or commit reference required."
+      },
+      "passed": true
+    },
+    {
+      "name": "declining default branch squash aborts",
+      "kind": "failure",
+      "args": [
+        "git",
+        "squash",
+        "main"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "4c2c80a",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "status": ""
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "4c2c80a",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "status": ""
+      },
+      "expected": {
+        "exit_code": 1,
+        "stdout_contains": "Exiting",
+        "state_unchanged": true
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "Exiting",
+        "stderr": ""
+      },
+      "passed": true
+    }
+  ]
+}

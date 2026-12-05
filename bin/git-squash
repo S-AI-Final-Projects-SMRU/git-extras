@@ -44,6 +44,14 @@ commit_if_msg_provided() {
 }
 
 prompt_continuation_if_squashing_default_branch() {
+  if ! declare -F git_extra_default_branch >/dev/null 2>&1; then
+    local helper_util
+    helper_util="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/helper/git-extra-utility"
+    if [ -f "$helper_util" ]; then
+      # shellcheck source=helper/git-extra-utility
+      source "$helper_util"
+    fi
+  fi
   if [[ $src == $(git_extra_default_branch) ]]; then
     read -p "Warning: squashing '$src'! Continue [y/N]? " -r
     if ! [[ $REPLY =~ ^[Yy]$ ]]; then
