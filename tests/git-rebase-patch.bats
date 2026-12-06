@@ -69,7 +69,7 @@ setup() {
 
 @test "fails when no patch argument is provided" {
 	run git rebase-patch
-	assert_failure
+	assert_failure 128
 
 	run git rev-list --count HEAD
 	assert_output '3'

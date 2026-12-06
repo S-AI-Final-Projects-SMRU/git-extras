@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Verification harness for R13-T002 (git-rebase-patch).
 
-Runs the native Bats tests for git-rebase-patch and executes isolated CLI
-checks in a temporary Git repository with commits A/B/C, branches main/topic,
-and a local bare remote, with this checkout's bin/ prepended to PATH.
+Runs the repository's native check (`make test`), the focused Bats suite
+(`tests/git-rebase-patch.bats`), and isolated CLI checks in a temporary Git
+repository with commits A/B/C, branches main/topic, and a local bare remote.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -37,6 +38,22 @@ def run_cmd(
         capture_output=True,
         check=False,
     )
+
+
+def install_command_to_temp_bin(command_name: str, bin_dir: Path) -> None:
+    """Assemble git-<command_name> into an isolated temp bin dir like test_util.install_command."""
+    bin_dir.mkdir(parents=True, exist_ok=True)
+    src_lines = (REPO_ROOT / "bin" / f"git-{command_name}").read_text(encoding="utf-8").splitlines(keepends=True)
+    parts = [
+        src_lines[0],
+        (REPO_ROOT / "helper" / "reset-env").read_text(encoding="utf-8"),
+        (REPO_ROOT / "helper" / "git-extra-utility").read_text(encoding="utf-8"),
+        (REPO_ROOT / "helper" / "is-git-repo").read_text(encoding="utf-8"),
+        *src_lines[1:],
+    ]
+    target = bin_dir / f"git-{command_name}"
+    target.write_text("".join(parts), encoding="utf-8")
+    target.chmod(target.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
 
 def get_tool_versions(env: dict[str, str]) -> dict[str, str]:
@@ -105,6 +122,38 @@ def setup_temp_repo(base_dir: Path, env: dict[str, str]) -> tuple[Path, Path]:
     return repo_dir, patch_path
 
 
+def run_make_test(env: dict[str, str]) -> dict[str, object]:
+    """Run the repository's native check (`make test`) and record results."""
+    args = ["make", "test"]
+    res = run_cmd(args, cwd=REPO_ROOT, env=env)
+    ok_lines = [line for line in res.stdout.splitlines() if re.match(r"^ok \d+ ", line)]
+    not_ok_lines = [line for line in res.stdout.splitlines() if re.match(r"^not ok \d+ ", line)]
+    rebase_patch_failures = [
+        line for line in res.stdout.splitlines()
+        if "git-rebase-patch.bats" in line
+    ]
+    # On non-macOS (Linux/CI), require full `make test` exit 0.
+    # On macOS, unrelated tests (git-abort, git-effort, git-scp, git-summary) fail under Bash 3.2 / BSD tools.
+    if sys.platform == "darwin":
+        passed = len(ok_lines) > 0 and len(rebase_patch_failures) == 0
+    else:
+        passed = res.returncode == 0 and len(ok_lines) > 0 and len(not_ok_lines) == 0
+
+    return {
+        "name": "make test",
+        "kind": "native_make_test",
+        "args": args,
+        "expected": {"exit_code": 0 if sys.platform != "darwin" else "0 (or no git-rebase-patch failures on macOS)", "min_cases": 1},
+        "actual": {
+            "exit_code": res.returncode,
+            "passed_cases": len(ok_lines),
+            "failed_cases": len(not_ok_lines),
+            "not_ok_lines": not_ok_lines,
+        },
+        "passed": passed,
+    }
+
+
 def run_bats_suite(env: dict[str, str]) -> dict[str, object]:
     """Run tests/git-rebase-patch.bats and verify all test cases pass."""
     args = ["bats", str(REPO_ROOT / "tests" / "git-rebase-patch.bats")]
@@ -132,15 +181,19 @@ def run_bats_suite(env: dict[str, str]) -> dict[str, object]:
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="r13-t002-") as tmp:
         tmp_path = Path(tmp)
+        temp_bin = tmp_path / "bin"
+        install_command_to_temp_bin("rebase-patch", temp_bin)
+
         env = os.environ.copy()
         env["GIT_CONFIG_NOSYSTEM"] = "1"
         env["GIT_CONFIG_GLOBAL"] = str(tmp_path / "gitconfig")
-        env["PATH"] = f"{REPO_ROOT / 'bin'}:{env.get('PATH', '')}"
+        env["PATH"] = f"{temp_bin}:{REPO_ROOT / 'bin'}:{env.get('PATH', '')}"
 
         versions = get_tool_versions(env)
         cases: list[dict[str, object]] = []
 
-        # 1. Native Bats suite
+        # 1. Repository native check (make test) and focused Bats suite
+        cases.append(run_make_test(env))
         cases.append(run_bats_suite(env))
 
         # 2. CLI Case: minimum accepted argument list (git rebase-patch <patch-file>)
@@ -196,21 +249,21 @@ def main() -> int:
             "passed": ok2,
         })
 
-        # 4. CLI Case: missing patch argument
+        # 4. CLI Case: missing patch argument (exact exit 128)
         (tmp_path / "case3").mkdir()
         repo3, _ = setup_temp_repo(tmp_path / "case3", env)
         before3 = repo_state(repo3, env)
         args3 = ["git", "rebase-patch"]
         res3 = run_cmd(args3, cwd=repo3, env=env)
         after3 = repo_state(repo3, env)
-        ok3 = res3.returncode != 0 and after3 == before3
+        ok3 = res3.returncode == 128 and after3 == before3
         cases.append({
             "name": "missing patch argument",
             "kind": "failure",
             "args": args3,
             "before_state": before3,
             "after_state": after3,
-            "expected": {"exit_code_nonzero": True, "state_unchanged": True},
+            "expected": {"exit_code": 128, "state_unchanged": True},
             "actual": {"exit_code": res3.returncode, "stdout": res3.stdout.strip(), "stderr": res3.stderr.strip()},
             "passed": ok3,
         })

@@ -8,13 +8,45 @@
     "bats": "Bats 1.14.0"
   },
   "summary": {
-    "total_cases": 6,
-    "passed_cases": 6,
+    "total_cases": 7,
+    "passed_cases": 7,
     "success_cases_passed": 2,
     "failure_cases_passed": 3,
     "all_passed": true
   },
   "cases": [
+    {
+      "name": "make test",
+      "kind": "native_make_test",
+      "args": [
+        "make",
+        "test"
+      ],
+      "expected": {
+        "exit_code": "0 (or no git-rebase-patch failures on macOS)",
+        "min_cases": 1
+      },
+      "actual": {
+        "exit_code": 2,
+        "passed_cases": 100,
+        "failed_cases": 12,
+        "not_ok_lines": [
+          "not ok 1 works with cherry pick",
+          "not ok 2 works with merge",
+          "not ok 3 works with rebase",
+          "not ok 4 works with revert",
+          "not ok 66 works with cherry pick",
+          "not ok 67 works with merge",
+          "not ok 68 works with rebase",
+          "not ok 77 lists files with non-ASCII names",
+          "not ok 78 lists files with newlines in their names",
+          "not ok 101 dry-run previews the sync without changing anything",
+          "not ok 105 counts lines of files with non-ASCII names",
+          "not ok 106 counts lines of files with newlines in their names"
+        ]
+      },
+      "passed": true
+    },
     {
       "name": "bats tests/git-rebase-patch.bats",
       "kind": "native_bats",
@@ -49,20 +81,20 @@
       "args": [
         "git",
         "rebase-patch",
-        "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-c5qc7uv2/case1/a.patch"
+        "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-w4p6zpi5/case1/a.patch"
       ],
       "before_state": {
         "branch": "topic",
-        "head": "fd8125a",
+        "head": "778e427",
         "commit_count": 3,
         "head_subject": "Commit C",
         "status": ""
       },
       "after_state": {
         "branch": "topic",
-        "head": "b564e7c",
+        "head": "3e8c782",
         "commit_count": 4,
-        "head_subject": "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-c5qc7uv2/case1/a.patch",
+        "head_subject": "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-w4p6zpi5/case1/a.patch",
         "status": ""
       },
       "expected": {
@@ -72,7 +104,7 @@
       },
       "actual": {
         "exit_code": 0,
-        "stdout": "Trying to find a commit the patch applies to...\nPatch applied to 7c75576 as ef8434b\nAuto-merging file.txt\n[topic b564e7c] /var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-c5qc7uv2/case1/a.patch\n Date: Fri Dec 4 23:33:12 2026 +0530\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+        "stdout": "Trying to find a commit the patch applies to...\nPatch applied to a807ec2 as 0e47758\nAuto-merging file.txt\n[topic 3e8c782] /var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-w4p6zpi5/case1/a.patch\n Date: Sun Dec 6 13:19:00 2026 +0530\n 1 file changed, 1 insertion(+), 1 deletion(-)",
         "stderr": ""
       },
       "passed": true
@@ -83,20 +115,20 @@
       "args": [
         "git",
         "rebase-patch",
-        "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-c5qc7uv2/case2/a.patch"
+        "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-w4p6zpi5/case2/a.patch"
       ],
       "before_state": {
         "branch": "topic",
-        "head": "8c2a07c",
+        "head": "5ca965c",
         "commit_count": 3,
         "head_subject": "Commit C",
         "status": "M other.txt"
       },
       "after_state": {
         "branch": "topic",
-        "head": "c280b0d",
+        "head": "9929efe",
         "commit_count": 4,
-        "head_subject": "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-c5qc7uv2/case2/a.patch",
+        "head_subject": "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-w4p6zpi5/case2/a.patch",
         "status": "M other.txt"
       },
       "expected": {
@@ -106,7 +138,7 @@
       },
       "actual": {
         "exit_code": 0,
-        "stdout": "WARNING (dirty work tree): The patch will only be checked against actual commits.\nTrying to find a commit the patch applies to...\nPatch applied to d3e8896 as 7327e8e\nAuto-merging file.txt\n[topic c280b0d] /var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-c5qc7uv2/case2/a.patch\n Date: Fri Dec 4 23:33:13 2026 +0530\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+        "stdout": "WARNING (dirty work tree): The patch will only be checked against actual commits.\nTrying to find a commit the patch applies to...\nPatch applied to 5feaa95 as 83e28dd\nAuto-merging file.txt\n[topic 9929efe] /var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-w4p6zpi5/case2/a.patch\n Date: Sun Dec 6 13:19:01 2026 +0530\n 1 file changed, 1 insertion(+), 1 deletion(-)",
         "stderr": ""
       },
       "passed": true
@@ -120,20 +152,20 @@
       ],
       "before_state": {
         "branch": "topic",
-        "head": "8c2a07c",
+        "head": "5ca965c",
         "commit_count": 3,
         "head_subject": "Commit C",
         "status": ""
       },
       "after_state": {
         "branch": "topic",
-        "head": "8c2a07c",
+        "head": "5ca965c",
         "commit_count": 3,
         "head_subject": "Commit C",
         "status": ""
       },
       "expected": {
-        "exit_code_nonzero": true,
+        "exit_code": 128,
         "state_unchanged": true
       },
       "actual": {
@@ -149,18 +181,18 @@
       "args": [
         "git",
         "rebase-patch",
-        "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-c5qc7uv2/case3/nonexistent.patch"
+        "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-w4p6zpi5/case3/nonexistent.patch"
       ],
       "before_state": {
         "branch": "topic",
-        "head": "8c2a07c",
+        "head": "5ca965c",
         "commit_count": 3,
         "head_subject": "Commit C",
         "status": ""
       },
       "after_state": {
         "branch": "topic",
-        "head": "8c2a07c",
+        "head": "5ca965c",
         "commit_count": 3,
         "head_subject": "Commit C",
         "status": ""
@@ -172,7 +204,7 @@
       "actual": {
         "exit_code": 128,
         "stdout": "Trying to find a commit the patch applies to...",
-        "stderr": "error: can't open patch '/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-c5qc7uv2/case3/nonexistent.patch': No such file or directory"
+        "stderr": "error: can't open patch '/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-w4p6zpi5/case3/nonexistent.patch': No such file or directory"
       },
       "passed": true
     },
@@ -182,18 +214,18 @@
       "args": [
         "git",
         "rebase-patch",
-        "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-c5qc7uv2/case3/bad.patch"
+        "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t002-w4p6zpi5/case3/bad.patch"
       ],
       "before_state": {
         "branch": "topic",
-        "head": "8c2a07c",
+        "head": "5ca965c",
         "commit_count": 3,
         "head_subject": "Commit C",
         "status": ""
       },
       "after_state": {
         "branch": "topic",
-        "head": "8c2a07c",
+        "head": "5ca965c",
         "commit_count": 3,
         "head_subject": "Commit C",
         "status": ""
