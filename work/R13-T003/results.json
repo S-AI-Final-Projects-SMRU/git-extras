@@ -3,8 +3,8 @@
   "item": "git-gh-pages",
   "tool_versions": {
     "python3": "3.15.2",
-    "git": "git version 2.54.0 (Apple Git-157)",
-    "bash": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)",
+    "git": "git version 2.56.0",
+    "bash": "GNU bash, version 5.3.20(1)-release (aarch64-apple-darwin27.0.0)",
     "bats": "Bats 1.14.0"
   },
   "summary": {
@@ -23,27 +23,15 @@
         "test"
       ],
       "expected": {
-        "exit_code": "0 (or no git-gh-pages failures on macOS)",
-        "min_cases": 1
+        "exit_code": 0,
+        "min_cases": 1,
+        "failed_cases": 0
       },
       "actual": {
-        "exit_code": 2,
-        "passed_cases": 98,
-        "failed_cases": 12,
-        "not_ok_lines": [
-          "not ok 1 works with cherry pick",
-          "not ok 2 works with merge",
-          "not ok 3 works with rebase",
-          "not ok 4 works with revert",
-          "not ok 66 works with cherry pick",
-          "not ok 67 works with merge",
-          "not ok 68 works with rebase",
-          "not ok 77 lists files with non-ASCII names",
-          "not ok 78 lists files with newlines in their names",
-          "not ok 99 dry-run previews the sync without changing anything",
-          "not ok 103 counts lines of files with non-ASCII names",
-          "not ok 104 counts lines of files with newlines in their names"
-        ]
+        "exit_code": 0,
+        "passed_cases": 110,
+        "failed_cases": 0,
+        "not_ok_lines": []
       },
       "passed": true
     },
@@ -83,8 +71,8 @@
       "before_state": {
         "branch": "topic",
         "refs": {
-          "refs/heads/main": "13f7454",
-          "refs/heads/topic": "b767d3c"
+          "refs/heads/main": "b3a833e",
+          "refs/heads/topic": "4a0d982"
         },
         "remote_refs": {},
         "origin_url": "",
@@ -95,12 +83,12 @@
       "after_state": {
         "branch": "gh-pages",
         "refs": {
-          "refs/heads/gh-pages": "240ef92",
-          "refs/heads/main": "13f7454",
-          "refs/heads/topic": "b767d3c"
+          "refs/heads/gh-pages": "d6ae397",
+          "refs/heads/main": "b3a833e",
+          "refs/heads/topic": "4a0d982"
         },
         "remote_refs": {
-          "refs/heads/gh-pages": "240ef92"
+          "refs/heads/gh-pages": "d6ae397"
         },
         "origin_url": "https://github.com/testuser/testrepo.git",
         "stash_count": 0,
@@ -118,8 +106,8 @@
       },
       "actual": {
         "exit_code": 0,
-        "stdout": "setting up gh-pages\n-------------------\nTell me your github account username: \nNow, tell me your repository name: \nNo local changes to save\n[gh-pages 240ef92] Initial commit\n 1 file changed, 1 insertion(+)\n create mode 100644 index.html\nbranch 'gh-pages' set up to track 'origin/gh-pages'.\nComplete\n-------------------\nYou can find your last changes in the stash!",
-        "stderr": "Switched to a new branch 'gh-pages'\nTo file:///var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t003-h2_q5aid/case1/remotes/testuser/testrepo.git\n * [new branch]      gh-pages -> gh-pages"
+        "stdout": "setting up gh-pages\n-------------------\nTell me your github account username: \nNow, tell me your repository name: \nNo local changes to save\n[gh-pages d6ae397] Initial commit\n 1 file changed, 1 insertion(+)\n create mode 100644 index.html\nbranch 'gh-pages' set up to track 'origin/gh-pages'.\nComplete\n-------------------\nYou can find your last changes in the stash!",
+        "stderr": "Switched to a new branch 'gh-pages'\nTo file:///var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t003-rpujyu1t/case1/remotes/testuser/testrepo.git\n * [new branch]      gh-pages -> gh-pages"
       },
       "passed": true
     },
@@ -133,8 +121,8 @@
       "before_state": {
         "branch": "topic",
         "refs": {
-          "refs/heads/main": "13f7454",
-          "refs/heads/topic": "5c43752"
+          "refs/heads/main": "b3a833e",
+          "refs/heads/topic": "4a0d982"
         },
         "remote_refs": {},
         "origin_url": "",
@@ -145,12 +133,12 @@
       "after_state": {
         "branch": "gh-pages",
         "refs": {
-          "refs/heads/gh-pages": "b39e14f",
-          "refs/heads/main": "13f7454",
-          "refs/heads/topic": "5c43752"
+          "refs/heads/gh-pages": "d6ae397",
+          "refs/heads/main": "b3a833e",
+          "refs/heads/topic": "4a0d982"
         },
         "remote_refs": {
-          "refs/heads/gh-pages": "b39e14f"
+          "refs/heads/gh-pages": "d6ae397"
         },
         "origin_url": "https://github.com/testuser/testrepo.git",
         "stash_count": 1,
@@ -168,8 +156,8 @@
       },
       "actual": {
         "exit_code": 0,
-        "stdout": "setting up gh-pages\n-------------------\nTell me your github account username: \nNow, tell me your repository name: \nSaved working directory and index state WIP on topic: 5c43752 Commit C\n[gh-pages b39e14f] Initial commit\n 1 file changed, 1 insertion(+)\n create mode 100644 index.html\nbranch 'gh-pages' set up to track 'origin/gh-pages'.\nComplete\n-------------------\nYou can find your last changes in the stash!",
-        "stderr": "Switched to a new branch 'gh-pages'\nTo file:///var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t003-h2_q5aid/case2/remotes/testuser/testrepo.git\n * [new branch]      gh-pages -> gh-pages"
+        "stdout": "setting up gh-pages\n-------------------\nTell me your github account username: \nNow, tell me your repository name: \nSaved working directory and index state WIP on topic: 4a0d982 Commit C\n[gh-pages d6ae397] Initial commit\n 1 file changed, 1 insertion(+)\n create mode 100644 index.html\nbranch 'gh-pages' set up to track 'origin/gh-pages'.\nComplete\n-------------------\nYou can find your last changes in the stash!",
+        "stderr": "Switched to a new branch 'gh-pages'\nTo file:///var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t003-rpujyu1t/case2/remotes/testuser/testrepo.git\n * [new branch]      gh-pages -> gh-pages"
       },
       "passed": true
     },
@@ -183,9 +171,9 @@
       "before_state": {
         "branch": "topic",
         "refs": {
-          "refs/heads/gh-pages": "77be0f6",
-          "refs/heads/main": "77be0f6",
-          "refs/heads/topic": "b635370"
+          "refs/heads/gh-pages": "b3a833e",
+          "refs/heads/main": "b3a833e",
+          "refs/heads/topic": "4a0d982"
         },
         "remote_refs": {},
         "origin_url": "",
@@ -196,9 +184,9 @@
       "after_state": {
         "branch": "topic",
         "refs": {
-          "refs/heads/gh-pages": "77be0f6",
-          "refs/heads/main": "77be0f6",
-          "refs/heads/topic": "b635370"
+          "refs/heads/gh-pages": "b3a833e",
+          "refs/heads/main": "b3a833e",
+          "refs/heads/topic": "4a0d982"
         },
         "remote_refs": {},
         "origin_url": "",
@@ -228,11 +216,11 @@
       "before_state": {
         "branch": "topic",
         "refs": {
-          "refs/heads/main": "77be0f6",
-          "refs/heads/topic": "b635370"
+          "refs/heads/main": "7368a62",
+          "refs/heads/topic": "5996b69"
         },
         "remote_refs": {},
-        "origin_url": "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t003-h2_q5aid/case4/remotes/testuser/testrepo.git",
+        "origin_url": "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t003-rpujyu1t/case4/remotes/testuser/testrepo.git",
         "stash_count": 0,
         "index_html_exists": false,
         "index_html_content": null
@@ -240,12 +228,12 @@
       "after_state": {
         "branch": "gh-pages",
         "refs": {
-          "refs/heads/gh-pages": "95420ff",
-          "refs/heads/main": "77be0f6",
-          "refs/heads/topic": "b635370"
+          "refs/heads/gh-pages": "8e3855d",
+          "refs/heads/main": "7368a62",
+          "refs/heads/topic": "5996b69"
         },
         "remote_refs": {},
-        "origin_url": "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t003-h2_q5aid/case4/remotes/testuser/testrepo.git",
+        "origin_url": "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t003-rpujyu1t/case4/remotes/testuser/testrepo.git",
         "stash_count": 0,
         "index_html_exists": true,
         "index_html_content": "My Page"
@@ -253,6 +241,7 @@
       "expected": {
         "exit_code": 3,
         "stderr_contains": "remote origin already exists",
+        "branch_after": "gh-pages",
         "unchanged": [
           "origin_url",
           "refs/heads/topic"
@@ -260,7 +249,7 @@
       },
       "actual": {
         "exit_code": 3,
-        "stdout": "setting up gh-pages\n-------------------\nTell me your github account username: \nNow, tell me your repository name: \nNo local changes to save\n[gh-pages 95420ff] Initial commit\n 1 file changed, 1 insertion(+)\n create mode 100644 index.html",
+        "stdout": "setting up gh-pages\n-------------------\nTell me your github account username: \nNow, tell me your repository name: \nNo local changes to save\n[gh-pages 8e3855d] Initial commit\n 1 file changed, 1 insertion(+)\n create mode 100644 index.html",
         "stderr": "Switched to a new branch 'gh-pages'\nerror: remote origin already exists."
       },
       "passed": true

@@ -103,6 +103,9 @@ setup() {
 	assert_failure 3
 	assert_output --partial "remote origin already exists"
 
+	# git-gh-pages creates and checks out gh-pages before attempting git remote add origin
+	run git rev-parse --abbrev-ref HEAD
+	assert_output "gh-pages"
 	run git remote get-url origin
 	assert_output "$origin_before"
 	run git rev-parse refs/heads/topic

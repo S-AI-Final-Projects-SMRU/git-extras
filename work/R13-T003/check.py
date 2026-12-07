@@ -124,25 +124,18 @@ def setup_temp_repo(base_dir: Path, env: dict[str, str]) -> tuple[Path, Path]:
 
 
 def run_make_test(env: dict[str, str]) -> dict[str, object]:
-    """Run the repository's native check (`make test`) and record results."""
+    """Run the repository's native check (`make test`) and require exit code 0."""
     args = ["make", "test"]
     res = run_cmd(args, cwd=REPO_ROOT, env=env)
     ok_lines = [line for line in res.stdout.splitlines() if re.match(r"^ok \d+ ", line)]
     not_ok_lines = [line for line in res.stdout.splitlines() if re.match(r"^not ok \d+ ", line)]
-    gh_pages_failures = [
-        line for line in res.stdout.splitlines()
-        if "git-gh-pages.bats" in line
-    ]
-    if sys.platform == "darwin":
-        passed = len(ok_lines) > 0 and len(gh_pages_failures) == 0
-    else:
-        passed = res.returncode == 0 and len(ok_lines) > 0 and len(not_ok_lines) == 0
+    passed = res.returncode == 0 and len(ok_lines) > 0 and len(not_ok_lines) == 0
 
     return {
         "name": "make test",
         "kind": "native_make_test",
         "args": args,
-        "expected": {"exit_code": 0 if sys.platform != "darwin" else "0 (or no git-gh-pages failures on macOS)", "min_cases": 1},
+        "expected": {"exit_code": 0, "min_cases": 1, "failed_cases": 0},
         "actual": {
             "exit_code": res.returncode,
             "passed_cases": len(ok_lines),
@@ -290,6 +283,8 @@ def main() -> int:
         ok4 = (
             res4.returncode == 3
             and "remote origin already exists" in res4.stderr
+            and after4["branch"] == "gh-pages"
+            and "refs/heads/gh-pages" in after4["refs"]
             and after4["origin_url"] == before4["origin_url"]
             and after4["refs"]["refs/heads/topic"] == before4["refs"]["refs/heads/topic"]
         )
@@ -299,7 +294,12 @@ def main() -> int:
             "args": args4,
             "before_state": before4,
             "after_state": after4,
-            "expected": {"exit_code": 3, "stderr_contains": "remote origin already exists", "unchanged": ["origin_url", "refs/heads/topic"]},
+            "expected": {
+                "exit_code": 3,
+                "stderr_contains": "remote origin already exists",
+                "branch_after": "gh-pages",
+                "unchanged": ["origin_url", "refs/heads/topic"],
+            },
             "actual": {"exit_code": res4.returncode, "stdout": res4.stdout.strip(), "stderr": res4.stderr.strip()},
             "passed": ok4,
         })
