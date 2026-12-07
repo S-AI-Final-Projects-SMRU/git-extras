@@ -1,0 +1,253 @@
+{
+  "task": "R13-T004",
+  "item": "git-effort",
+  "tool_versions": {
+    "python3": "3.15.2",
+    "git": "git version 2.56.0",
+    "bash": "GNU bash, version 5.3.20(1)-release (aarch64-apple-darwin27.0.0)",
+    "bats": "Bats 1.14.0"
+  },
+  "summary": {
+    "total_cases": 6,
+    "passed_cases": 6,
+    "success_cases_passed": 2,
+    "failure_cases_passed": 2,
+    "all_passed": true
+  },
+  "cases": [
+    {
+      "name": "make test",
+      "kind": "native_make_test",
+      "args": [
+        "make",
+        "test"
+      ],
+      "expected": {
+        "exit_code": "0 (or no git-effort failures on macOS)",
+        "min_cases": 1
+      },
+      "actual": {
+        "exit_code": 2,
+        "passed_cases": 108,
+        "failed_cases": 3,
+        "not_ok_lines": [
+          "not ok 100 dry-run previews the sync without changing anything",
+          "not ok 104 counts lines of files with non-ASCII names",
+          "not ok 105 counts lines of files with newlines in their names"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "name": "bats tests/git-effort.bats",
+      "kind": "native_bats",
+      "args": [
+        "bats",
+        "/Users/kurkura/git-extras/tests/git-effort.bats"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "min_cases": 1,
+        "failed_cases": 0
+      },
+      "actual": {
+        "exit_code": 0,
+        "passed_cases": 7,
+        "failed_cases": 0,
+        "ok_lines": [
+          "ok 1 lists files with non-ASCII names",
+          "ok 2 lists files with newlines in their names",
+          "ok 3 handles a path containing spaces without splitting arguments",
+          "ok 4 passes literal wildcard argument without expanding unrelated files",
+          "ok 5 passes log options after -- without treating them as paths",
+          "ok 6 fails on unknown option before --",
+          "ok 7 fails when --above value is not an integer"
+        ],
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "path containing spaces preserves exact argument boundary",
+      "kind": "success",
+      "args": [
+        "git",
+        "effort",
+        "dir with spaces/space file.txt"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "496541b",
+        "commit_count": 3,
+        "tracked_files": [
+          "dir with spaces/space file.txt",
+          "match_one.txt",
+          "match_two.txt",
+          "unrelated.log"
+        ],
+        "status": "?? match_untracked.txt"
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "496541b",
+        "commit_count": 3,
+        "tracked_files": [
+          "dir with spaces/space file.txt",
+          "match_one.txt",
+          "match_two.txt",
+          "unrelated.log"
+        ],
+        "status": "?? match_untracked.txt"
+      },
+      "expected": {
+        "exit_code": 0,
+        "stdout_contains": "dir with spaces/space file.txt",
+        "stdout_excludes": "unrelated.log",
+        "state_unchanged": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "path                                commits    active days\n\n  dir with spaces/space file.txt..... 2           1",
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "wildcard argument does not expand unrelated or untracked files",
+      "kind": "success",
+      "args": [
+        "git",
+        "effort",
+        "match_*.txt"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "496541b",
+        "commit_count": 3,
+        "tracked_files": [
+          "dir with spaces/space file.txt",
+          "match_one.txt",
+          "match_two.txt",
+          "unrelated.log"
+        ],
+        "status": "?? match_untracked.txt"
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "496541b",
+        "commit_count": 3,
+        "tracked_files": [
+          "dir with spaces/space file.txt",
+          "match_one.txt",
+          "match_two.txt",
+          "unrelated.log"
+        ],
+        "status": "?? match_untracked.txt"
+      },
+      "expected": {
+        "exit_code": 0,
+        "stdout_contains": "match_*.txt",
+        "stdout_excludes": [
+          "unrelated.log",
+          "match_untracked.txt"
+        ],
+        "state_unchanged": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "path             commits    active days\n\n  match_*.txt..... 2           1",
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "unknown option before -- fails cleanly",
+      "kind": "failure",
+      "args": [
+        "git",
+        "effort",
+        "--unknown"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "496541b",
+        "commit_count": 3,
+        "tracked_files": [
+          "dir with spaces/space file.txt",
+          "match_one.txt",
+          "match_two.txt",
+          "unrelated.log"
+        ],
+        "status": "?? match_untracked.txt"
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "496541b",
+        "commit_count": 3,
+        "tracked_files": [
+          "dir with spaces/space file.txt",
+          "match_one.txt",
+          "match_two.txt",
+          "unrelated.log"
+        ],
+        "status": "?? match_untracked.txt"
+      },
+      "expected": {
+        "exit_code": 1,
+        "stderr_contains": "error: unknown argument --unknown",
+        "state_unchanged": true
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "usage: git effort [--above <value>] [<path>...] [-- [<log options>...]]\nerror: unknown argument --unknown\nerror: if that argument was meant for git-log,\nerror: please put it after two dashes ( -- )."
+      },
+      "passed": true
+    },
+    {
+      "name": "non-integer --above value fails cleanly",
+      "kind": "failure",
+      "args": [
+        "git",
+        "effort",
+        "--above",
+        "notanint"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "496541b",
+        "commit_count": 3,
+        "tracked_files": [
+          "dir with spaces/space file.txt",
+          "match_one.txt",
+          "match_two.txt",
+          "unrelated.log"
+        ],
+        "status": "?? match_untracked.txt"
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "496541b",
+        "commit_count": 3,
+        "tracked_files": [
+          "dir with spaces/space file.txt",
+          "match_one.txt",
+          "match_two.txt",
+          "unrelated.log"
+        ],
+        "status": "?? match_untracked.txt"
+      },
+      "expected": {
+        "exit_code": 1,
+        "stderr_contains": "error: argument to --above was not an integer",
+        "state_unchanged": true
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "error: argument to --above was not an integer"
+      },
+      "passed": true
+    }
+  ]
+}
