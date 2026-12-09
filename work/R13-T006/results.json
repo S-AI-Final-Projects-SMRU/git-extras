@@ -1,0 +1,168 @@
+{
+  "task": "R13-T006",
+  "item": "git-guilt",
+  "tool_versions": {
+    "python3": "3.15.2",
+    "git": "git version 2.56.0",
+    "bash": "GNU bash, version 5.3.20(1)-release (aarch64-apple-darwin27.0.0)",
+    "bats": "Bats 1.14.0"
+  },
+  "summary": {
+    "total_cases": 5,
+    "passed_cases": 5,
+    "success_cases_passed": 2,
+    "failure_cases_passed": 1,
+    "all_passed": true
+  },
+  "cases": [
+    {
+      "name": "make test",
+      "kind": "native_make_test",
+      "args": [
+        "make",
+        "test"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "min_cases": 1,
+        "failed_cases": 0
+      },
+      "actual": {
+        "exit_code": 0,
+        "passed_cases": 114,
+        "failed_cases": 0,
+        "not_ok_lines": []
+      },
+      "passed": true
+    },
+    {
+      "name": "bats tests/git-guilt.bats",
+      "kind": "native_bats",
+      "args": [
+        "bats",
+        "/Users/kurkura/git-extras/tests/git-guilt.bats"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "min_cases": 1,
+        "failed_cases": 0
+      },
+      "actual": {
+        "exit_code": 0,
+        "passed_cases": 8,
+        "failed_cases": 0,
+        "ok_lines": [
+          "ok 1 calculates blame delta between two revisions",
+          "ok 2 displays author emails with --email",
+          "ok 3 ignores whitespace-only changes with --ignore-whitespace",
+          "ok 4 outputs debug information with --debug",
+          "ok 5 formats large positive and negative blame deltas with 50-char cap",
+          "ok 6 prints usage information with -h",
+          "ok 7 produces empty output when comparing identical revisions",
+          "ok 8 fails outside of a git repository"
+        ],
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "git guilt --debug HEAD~2 HEAD outputs blame delta and debug info",
+      "kind": "success",
+      "args": [
+        "git",
+        "guilt",
+        "--debug",
+        "HEAD~2",
+        "HEAD"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "ea00653",
+        "commit_count": 3,
+        "status": ""
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "ea00653",
+        "commit_count": 3,
+        "status": ""
+      },
+      "expected": {
+        "exit_code": 0,
+        "stdout_contains": [
+          "git blame file.txt",
+          "Bob",
+          "Alice"
+        ],
+        "state_unchanged": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "git blame file.txt\nBob                           \u001b[00;32m++\u001b[00m\nAlice                         \u001b[00;32m+\u001b[00m\n2 Bob\n1 Alice",
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "git guilt --email HEAD~2 HEAD outputs emails and preserves exit 1",
+      "kind": "success",
+      "args": [
+        "git",
+        "guilt",
+        "--email",
+        "HEAD~2",
+        "HEAD"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "ea00653",
+        "commit_count": 3,
+        "status": ""
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "ea00653",
+        "commit_count": 3,
+        "status": ""
+      },
+      "expected": {
+        "exit_code": 1,
+        "stdout_contains": [
+          "bob@example.com",
+          "alice@example.com"
+        ],
+        "state_unchanged": true
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "bob@example.com               \u001b[00;32m++\u001b[00m\nalice@example.com             \u001b[00;32m+\u001b[00m",
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "git guilt outside a git repository fails with exit 128",
+      "kind": "failure",
+      "args": [
+        "git",
+        "guilt"
+      ],
+      "before_state": {
+        "cwd": "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t006-qfdxhmq0"
+      },
+      "after_state": {
+        "cwd": "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t006-qfdxhmq0"
+      },
+      "expected": {
+        "exit_code": 128,
+        "stderr_contains": "Not a git repo!"
+      },
+      "actual": {
+        "exit_code": 128,
+        "stdout": "",
+        "stderr": "Not a git repo!"
+      },
+      "passed": true
+    }
+  ]
+}
