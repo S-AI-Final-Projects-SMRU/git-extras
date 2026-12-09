@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 
+if ! command -v git >/dev/null 2>&1; then
+  echo "git: command not found" >&2
+  exit 127
+fi
+
 cstr="commits"
 ccnt=$(git rev-list --count HEAD)
 if [ "$ccnt" -eq 1 ]; then cstr="commit"; fi
