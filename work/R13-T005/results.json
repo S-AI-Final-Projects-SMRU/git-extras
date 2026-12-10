@@ -1,0 +1,201 @@
+{
+  "task": "R13-T005",
+  "item": "git-undo",
+  "tool_versions": {
+    "python3": "3.15.2",
+    "git": "git version 2.56.0",
+    "bash": "GNU bash, version 5.3.20(1)-release (aarch64-apple-darwin27.0.0)",
+    "bats": "Bats 1.14.0"
+  },
+  "summary": {
+    "total_cases": 6,
+    "passed_cases": 6,
+    "success_cases_passed": 2,
+    "failure_cases_passed": 2,
+    "all_passed": true
+  },
+  "cases": [
+    {
+      "name": "make test",
+      "kind": "native_make_test",
+      "args": [
+        "make",
+        "test"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "min_cases": 1,
+        "failed_cases": 0
+      },
+      "actual": {
+        "exit_code": 0,
+        "passed_cases": 115,
+        "failed_cases": 0,
+        "not_ok_lines": []
+      },
+      "passed": true
+    },
+    {
+      "name": "bats tests/git-undo.bats",
+      "kind": "native_bats",
+      "args": [
+        "bats",
+        "/Users/kurkura/git-extras/tests/git-undo.bats"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "min_cases": 1,
+        "failed_cases": 0
+      },
+      "actual": {
+        "exit_code": 0,
+        "passed_cases": 9,
+        "failed_cases": 0,
+        "ok_lines": [
+          "ok 1 default undo soft-resets the latest commit and keeps changes staged",
+          "ok 2 --soft with count rolls back N commits and unstages changes",
+          "ok 3 --hard removes the latest commit and discards changes",
+          "ok 4 -h aborts without modifying HEAD when declined",
+          "ok 5 invokes expected git reset command using a stubbed git binary",
+          "ok 6 fails when required git dependency is missing from PATH",
+          "ok 7 fails in an empty repository with no commits",
+          "ok 8 fails on invalid parameter or invalid count without changing HEAD",
+          "ok 9 refuses to undo more commits than exist or hard-undo all commits"
+        ],
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "git undo --soft 2 rolls back 2 commits and unstages changes",
+      "kind": "success",
+      "args": [
+        "git",
+        "undo",
+        "--soft",
+        "2"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "a6786a1",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "staged_files": [],
+        "unstaged_files": []
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "5daef31",
+        "commit_count": 1,
+        "head_subject": "Commit A",
+        "staged_files": [],
+        "unstaged_files": [
+          "file.txt"
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "commit_count": 1,
+        "head_subject": "Commit A",
+        "unstaged_files": [
+          "file.txt"
+        ]
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "Unstaged changes after reset:\nM\tfile.txt",
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "stubbed git captures exact reset --hard HEAD~1 invocation",
+      "kind": "success",
+      "args": [
+        "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t005-4mihzk2l/bin/git-undo",
+        "--hard"
+      ],
+      "before_state": {
+        "stub_log": []
+      },
+      "after_state": {
+        "stub_log": [
+          "rev-parse --git-dir",
+          "rev-parse --short HEAD",
+          "rev-list --count HEAD",
+          "reset --hard HEAD~1"
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "logged_contains": "reset --hard HEAD~1"
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "missing git dependency fails with exit 127",
+      "kind": "failure",
+      "args": [
+        "/bin/bash",
+        "/Users/kurkura/git-extras/bin/git-undo"
+      ],
+      "before_state": {
+        "PATH": "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t005-4mihzk2l/empty_bin"
+      },
+      "after_state": {
+        "PATH": "/var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t005-4mihzk2l/empty_bin"
+      },
+      "expected": {
+        "exit_code": 127,
+        "stderr_contains": "git: command not found"
+      },
+      "actual": {
+        "exit_code": 127,
+        "stdout": "",
+        "stderr": "git: command not found"
+      },
+      "passed": true
+    },
+    {
+      "name": "invalid parameter fails cleanly without changing HEAD",
+      "kind": "failure",
+      "args": [
+        "git",
+        "undo",
+        "--unknown"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "a6786a1",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "staged_files": [],
+        "unstaged_files": []
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "a6786a1",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "staged_files": [],
+        "unstaged_files": []
+      },
+      "expected": {
+        "exit_code": 1,
+        "stdout_contains": "Invalid parameter: --unknown",
+        "state_unchanged": true
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "Invalid parameter: --unknown",
+        "stderr": ""
+      },
+      "passed": true
+    }
+  ]
+}
