@@ -1,0 +1,184 @@
+{
+  "task": "R13-T007",
+  "item": "git-sed",
+  "tool_versions": {
+    "python3": "3.15.2",
+    "git": "git version 2.56.0",
+    "bash": "GNU bash, version 5.3.20(1)-release (aarch64-apple-darwin27.0.0)",
+    "bats": "Bats 1.14.0"
+  },
+  "summary": {
+    "total_cases": 5,
+    "passed_cases": 5,
+    "success_cases_passed": 1,
+    "failure_cases_passed": 2,
+    "all_passed": true
+  },
+  "cases": [
+    {
+      "name": "make test",
+      "kind": "native_make_test",
+      "args": [
+        "make",
+        "test"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "min_cases": 1,
+        "failed_cases": 0
+      },
+      "actual": {
+        "exit_code": 0,
+        "passed_cases": 113,
+        "failed_cases": 0,
+        "not_ok_lines": []
+      },
+      "passed": true
+    },
+    {
+      "name": "bats tests/git-sed.bats",
+      "kind": "native_bats",
+      "args": [
+        "bats",
+        "/Users/kurkura/git-extras/tests/git-sed.bats"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "min_cases": 1,
+        "failed_cases": 0
+      },
+      "actual": {
+        "exit_code": 0,
+        "passed_cases": 7,
+        "failed_cases": 0,
+        "ok_lines": [
+          "ok 1 executes the complete documented usage example",
+          "ok 2 replaces pattern without committing when -c is omitted",
+          "ok 3 limits replacement to pathspec after --",
+          "ok 4 fails with --commit when working tree has uncommitted changes",
+          "ok 5 fails when --flags is missing its argument",
+          "ok 6 fails on unknown flag",
+          "ok 7 prints usage and exits 0 with -h"
+        ],
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "documented example: git sed -c -f g foo bar",
+      "kind": "success",
+      "args": [
+        "git",
+        "sed",
+        "-c",
+        "-f",
+        "g",
+        "foo",
+        "bar"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "5a1b3c7",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "app_txt": "foo foo",
+        "status": ""
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "579f358",
+        "commit_count": 4,
+        "head_subject": "replace foo with bar",
+        "app_txt": "bar bar",
+        "status": ""
+      },
+      "expected": {
+        "exit_code": 0,
+        "commit_count": 4,
+        "head_subject": "replace foo with bar",
+        "app_txt": "bar bar",
+        "status": ""
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "[topic 579f358] replace foo with bar\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "--commit fails cleanly on dirty working tree",
+      "kind": "failure",
+      "args": [
+        "git",
+        "sed",
+        "--commit",
+        "foo",
+        "bar"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "5a1b3c7",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "app_txt": "foo foo\ndirty",
+        "status": "M app.txt"
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "5a1b3c7",
+        "commit_count": 3,
+        "head_subject": "Commit C",
+        "app_txt": "foo foo\ndirty",
+        "status": "M app.txt"
+      },
+      "expected": {
+        "exit_code": 1,
+        "stdout_contains": "you need to commit your changes before running with --commit",
+        "state_unchanged": true
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "M app.txt\nyou need to commit your changes before running with --commit",
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "--flags without argument fails cleanly",
+      "kind": "failure",
+      "args": [
+        "git",
+        "sed",
+        "--flags"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "579f358",
+        "commit_count": 4,
+        "head_subject": "replace foo with bar",
+        "app_txt": "bar bar",
+        "status": ""
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "579f358",
+        "commit_count": 4,
+        "head_subject": "replace foo with bar",
+        "app_txt": "bar bar",
+        "status": ""
+      },
+      "expected": {
+        "exit_code": 1,
+        "stdout_contains": "missing argument for --flags",
+        "state_unchanged": true
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "usage: git sed [ -c ] [ -f <flags> ] <search> <replacement> [ <flags> ]\n\nRun git grep and then send results to sed for replacement with the\ngiven flags, if they are provided via -f or as the third argument.\n\nAlso runs git commit if -c is provided.\nmissing argument for --flags",
+        "stderr": ""
+      },
+      "passed": true
+    }
+  ]
+}

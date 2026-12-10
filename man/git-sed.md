@@ -53,6 +53,24 @@ Also runs git commit if -c is provided.
     $ git sed 'my_method' 'do_stuff' -- lake/
     # ... only replace 'my_method' occurs under lake/.
 
+  Complete example with setup, command, output, and state verification:
+
+    # Setup
+    $ printf 'foo foo\n' > app.txt
+    $ git add app.txt && git commit -m "Add app.txt"
+
+    # Command (global replacement and auto-commit)
+    $ git sed -c -f g foo bar
+    [main 1234567] replace foo with bar
+     1 file changed, 1 insertion(+), 1 deletion(-)
+
+    # State verification
+    $ cat app.txt
+    bar bar
+    $ git log -1 --format=%s
+    replace foo with bar
+    $ git status --short
+
 ## AUTHOR
 
 Written by Antoine Beaupré &lt;<anarcat@debian.org>&gt; from
