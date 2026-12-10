@@ -81,6 +81,22 @@ $ git ignore-io -s ja
     ninja
 ```
 
+## TROUBLESHOOTING
+
+If a requested template name is missing or misspelled, `git ignore-io` prints an error to stderr and exits with status `1` without modifying `.gitignore`:
+
+```bash
+$ git ignore-io --replace pythn
+Template not found: pythn (try 'git ignore-io --search <word>' or 'git ignore-io --update-list')
+```
+
+Search the cached list (or update it with `-u`) and re-run with the matching template name:
+
+```bash
+$ git ignore-io --search Py
+Python
+$ git ignore-io --replace Python
+```
 
 ## AUTHOR
 

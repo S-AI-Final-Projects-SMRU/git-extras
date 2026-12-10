@@ -1,0 +1,165 @@
+{
+  "task": "R13-T008",
+  "item": "git-ignore-io",
+  "tool_versions": {
+    "python3": "3.15.2",
+    "git": "git version 2.56.0",
+    "bash": "GNU bash, version 5.3.20(1)-release (aarch64-apple-darwin27.0.0)",
+    "bats": "Bats 1.14.0"
+  },
+  "summary": {
+    "total_cases": 5,
+    "passed_cases": 5,
+    "success_cases_passed": 2,
+    "failure_cases_passed": 1,
+    "all_passed": true
+  },
+  "cases": [
+    {
+      "name": "make test",
+      "kind": "native_make_test",
+      "args": [
+        "make",
+        "test"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "min_cases": 1,
+        "failed_cases": 0
+      },
+      "actual": {
+        "exit_code": 0,
+        "passed_cases": 110,
+        "failed_cases": 0,
+        "not_ok_lines": []
+      },
+      "passed": true
+    },
+    {
+      "name": "bats tests/git-ignore-io.bats",
+      "kind": "native_bats",
+      "args": [
+        "bats",
+        "/Users/kurkura/git-extras/tests/git-ignore-io.bats"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "min_cases": 1,
+        "failed_cases": 0
+      },
+      "actual": {
+        "exit_code": 0,
+        "passed_cases": 4,
+        "failed_cases": 0,
+        "ok_lines": [
+          "ok 1 unknown template fails with exit 1 and diagnostic, then corrected invocation succeeds",
+          "ok 2 --append adds template content to existing .gitignore",
+          "ok 3 --list-in-table and --list-alphabetically list cached templates",
+          "ok 4 fails when cache update cannot reach remote"
+        ],
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "unknown template fails with exit 1, diagnostic hint, and preserves .gitignore",
+      "kind": "failure",
+      "args": [
+        "git",
+        "ignore-io",
+        "--replace",
+        "pythn"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "da57c98",
+        "gitignore": "initial"
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "da57c98",
+        "gitignore": "initial"
+      },
+      "expected": {
+        "exit_code": 1,
+        "stderr_contains": [
+          "Template not found: pythn",
+          "--search"
+        ],
+        "state_unchanged": true
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Template not found: pythn (try 'git ignore-io --search <word>' or 'git ignore-io --update-list')"
+      },
+      "passed": true
+    },
+    {
+      "name": "corrected template invocation succeeds and updates .gitignore",
+      "kind": "success",
+      "args": [
+        "git",
+        "ignore-io",
+        "--replace",
+        "Python"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "da57c98",
+        "gitignore": "initial"
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "da57c98",
+        "gitignore": "### Python ###\n*.pyc\n__pycache__/"
+      },
+      "expected": {
+        "exit_code": 0,
+        "gitignore_contains": [
+          "### Python ###",
+          "__pycache__/"
+        ]
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "--append adds Vim template to existing .gitignore",
+      "kind": "success",
+      "args": [
+        "git",
+        "ignore-io",
+        "--append",
+        "vim"
+      ],
+      "before_state": {
+        "branch": "topic",
+        "head": "da57c98",
+        "gitignore": "### Python ###\n*.pyc\n__pycache__/"
+      },
+      "after_state": {
+        "branch": "topic",
+        "head": "da57c98",
+        "gitignore": "### Python ###\n*.pyc\n__pycache__/\n\n### Vim ###\n*.swp"
+      },
+      "expected": {
+        "exit_code": 0,
+        "gitignore_contains": [
+          "### Python ###",
+          "### Vim ###"
+        ]
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "passed": true
+    }
+  ]
+}
