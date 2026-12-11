@@ -91,3 +91,25 @@ setup() {
 	assert_line -p 'nothing to commit, working tree clean'
 	assert_success
 }
+
+@test "fails when no active operation is in progress" {
+	local head_before
+	head_before=$(git rev-parse HEAD)
+
+	run git abort
+	assert_failure 1
+	assert_output "No active operation found"
+
+	run git rev-parse HEAD
+	assert_output "$head_before"
+}
+
+@test "fails outside of a git repository" {
+	local non_repo
+	non_repo=$(mktemp -d)
+	cd "$non_repo"
+
+	run git abort
+	rm -rf "$non_repo"
+	assert_failure 128
+}
