@@ -91,7 +91,7 @@ gi() {
                     }
                 }')
         if [[ -z "$template" ]]; then
-            echo "Template not found: $type" >&2
+            echo "Template not found: $type (try 'git ignore-io --search <word>' or 'git ignore-io --update-list')" >&2
             failed=1
             continue
         fi
