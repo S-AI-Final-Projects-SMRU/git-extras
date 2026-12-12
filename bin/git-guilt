@@ -53,6 +53,34 @@ do
         LC_ALL=C sed -n "$PATTERN" | sort | uniq -c | LC_ALL=C sed 's/^\(.\)/+ \1/' >> "$MERGED_LOG"
 done
 
+print_guilt_bar() {
+    local people="$1"
+    local num="$2"
+    local color_code="32"
+    local symbol="+"
+    local abs_num="$num"
+
+    if [[ $num -lt 0 ]]; then
+        color_code="31"
+        symbol="-"
+        abs_num="${num#-}"
+    fi
+
+    printf "%-29s \033[00;%sm" "$people" "$color_code"
+    if [[ $abs_num -ge 50 ]]; then
+        local count=$(( 48 - ${#num} ))
+        for (( i = 0; i < count; i++ )); do
+            printf "%s" "$symbol"
+        done
+        printf "(%s)" "$num"
+    else
+        for (( i = 0; i < abs_num; i++ )); do
+            printf "%s" "$symbol"
+        done
+    fi
+    printf "\033[00m\n"
+}
+
 DEBUG="$DEBUG" awk '
 NR==1 {
     # the index of $2 does not change in each line
@@ -78,42 +106,7 @@ while read -r line
 do
     people=${line#* }
     num=${line%% *}
-
-    if [[ $num -gt 0 ]]
-    then
-        printf "%-29s \033[00;32m" "$people"
-        if [[ $num -ge 50 ]]
-        then
-            len=${#num}
-            for (( i = 0; i < 48 - len; i++ ))
-            do
-                printf "+"
-            done
-            printf "(%s)" "$num"
-        else
-            for (( i = 0; i < num; i++ ))
-            do
-                printf "+"
-            done
-        fi
-    else
-        printf "%-29s \033[00;31m" "$people"
-        if [[ $num -le -50 ]]
-        then
-            len=${#num}
-            for (( i = 0; i < 48 - len; i++ ))
-            do
-                printf "-"
-            done
-            printf "(%s)" "$num"
-        else
-            for (( i = 0; i > num; i-- ))
-            do
-                printf "-"
-            done
-        fi
-    fi
-    printf "\033[00m\n"
+    print_guilt_bar "$people" "$num"
 done
 
 test -n "$DEBUG" && sort -nr "$DEBUG"
