@@ -1,0 +1,175 @@
+{
+  "task": "R13-T010",
+  "item": "git-mr",
+  "tool_versions": {
+    "python3": "3.15.2",
+    "git": "git version 2.56.0",
+    "bash": "GNU bash, version 5.3.20(1)-release (aarch64-apple-darwin27.0.0)",
+    "bats": "Bats 1.14.0"
+  },
+  "summary": {
+    "total_cases": 5,
+    "passed_cases": 5,
+    "success_cases_passed": 2,
+    "failure_cases_passed": 1,
+    "all_passed": true
+  },
+  "cases": [
+    {
+      "name": "make test",
+      "kind": "native_make_test",
+      "args": [
+        "make",
+        "test"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "min_cases": 1,
+        "failed_cases": 0
+      },
+      "actual": {
+        "exit_code": 0,
+        "passed_cases": 109,
+        "failed_cases": 0,
+        "not_ok_lines": []
+      },
+      "passed": true
+    },
+    {
+      "name": "bats tests/git-mr.bats",
+      "kind": "native_bats",
+      "args": [
+        "bats",
+        "/Users/kurkura/git-extras/tests/git-mr.bats"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "min_cases": 1,
+        "failed_cases": 0
+      },
+      "actual": {
+        "exit_code": 0,
+        "passed_cases": 6,
+        "failed_cases": 0,
+        "ok_lines": [
+          "ok 1 checks out a merge request by numeric id",
+          "ok 2 checks out a merge request by numeric id and explicit remote",
+          "ok 3 checks out a Forgejo/Codeberg pull request by URL",
+          "ok 4 checks out a GitLab merge request by URL",
+          "ok 5 cleans up mr/* branches with git mr clean while preserving main",
+          "ok 6 fails when no mr number or URL is given"
+        ],
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "git mr 51 checks out mr/51 from local bare remote",
+      "kind": "success",
+      "args": [
+        "git",
+        "mr",
+        "51"
+      ],
+      "before_state": {
+        "branch": "main",
+        "head": "e2a53dc",
+        "refs": {
+          "refs/heads/main": "e2a53dc",
+          "refs/heads/topic": "72088a4"
+        }
+      },
+      "after_state": {
+        "branch": "mr/51",
+        "head": "72088a4",
+        "refs": {
+          "refs/heads/main": "e2a53dc",
+          "refs/heads/mr/51": "72088a4",
+          "refs/heads/topic": "72088a4"
+        }
+      },
+      "expected": {
+        "exit_code": 0,
+        "branch": "mr/51"
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "From /var/folders/7y/klh_s83n09nfxfq20gdcnch40000gn/T/r13-t010-t29ga_p4/work/remote\n * [new ref]         refs/merge-requests/51/head -> mr/51\nSwitched to branch 'mr/51'"
+      },
+      "passed": true
+    },
+    {
+      "name": "git mr clean removes mr/* branches while preserving main",
+      "kind": "success",
+      "args": [
+        "git",
+        "mr",
+        "clean"
+      ],
+      "before_state": {
+        "branch": "main",
+        "head": "e2a53dc",
+        "refs": {
+          "refs/heads/main": "e2a53dc",
+          "refs/heads/mr/51": "72088a4",
+          "refs/heads/topic": "72088a4"
+        }
+      },
+      "after_state": {
+        "branch": "main",
+        "head": "e2a53dc",
+        "refs": {
+          "refs/heads/main": "e2a53dc",
+          "refs/heads/topic": "72088a4"
+        }
+      },
+      "expected": {
+        "exit_code": 0,
+        "removed_ref": "refs/heads/mr/51",
+        "main_unchanged": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "stdout": "Deleted branch mr/51 (was 72088a4).",
+        "stderr": ""
+      },
+      "passed": true
+    },
+    {
+      "name": "git mr with missing argument fails cleanly",
+      "kind": "failure",
+      "args": [
+        "git",
+        "mr"
+      ],
+      "before_state": {
+        "branch": "main",
+        "head": "e2a53dc",
+        "refs": {
+          "refs/heads/main": "e2a53dc",
+          "refs/heads/topic": "72088a4"
+        }
+      },
+      "after_state": {
+        "branch": "main",
+        "head": "e2a53dc",
+        "refs": {
+          "refs/heads/main": "e2a53dc",
+          "refs/heads/topic": "72088a4"
+        }
+      },
+      "expected": {
+        "exit_code": 1,
+        "stderr_contains": "mr number or URL required. See --help for usage.",
+        "state_unchanged": true
+      },
+      "actual": {
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "mr number or URL required. See --help for usage."
+      },
+      "passed": true
+    }
+  ]
+}

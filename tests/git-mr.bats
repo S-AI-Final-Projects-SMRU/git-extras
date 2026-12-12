@@ -66,3 +66,37 @@ setup() {
 	run git config --get branch.mr/51.remote
 	assert_output 'https://codeberg.org/owner/repository.git'
 }
+
+@test "checks out a GitLab merge request by URL" {
+	git config --local url."$remote_dir".insteadOf "https://gitlab.com/owner/repository.git"
+
+	run git mr "https://gitlab.com/owner/repository/merge_requests/51"
+	assert_success
+	assert_output --partial "refs/merge-requests/51/head"
+
+	run git rev-parse --abbrev-ref HEAD
+	assert_output 'mr/51'
+
+	run git config --get branch.mr/51.merge
+	assert_output 'refs/merge-requests/51/head'
+}
+
+@test "cleans up mr/* branches with git mr clean while preserving main" {
+	run git mr 51
+	assert_success
+	git checkout main
+
+	run git mr clean
+	assert_success
+
+	run git show-ref --verify --quiet refs/heads/mr/51
+	assert_failure
+	run git rev-parse --abbrev-ref HEAD
+	assert_output 'main'
+}
+
+@test "fails when no mr number or URL is given" {
+	run git mr
+	assert_failure 1
+	assert_output "mr number or URL required. See --help for usage."
+}
